@@ -53,6 +53,7 @@ import org.keycloak.dom.saml.v2.metadata.LocalizedNameType;
 import org.keycloak.dom.saml.v2.metadata.SPSSODescriptorType;
 import org.keycloak.dom.saml.v2.protocol.AuthnRequestType;
 import org.keycloak.events.EventBuilder;
+import org.keycloak.models.AuthenticatorConfigModel;
 import org.keycloak.models.IdentityProviderMapperModel;
 import org.keycloak.models.KeyManager;
 import org.keycloak.models.KeycloakSession;
@@ -451,7 +452,12 @@ public class EidasSAMLIdentityProvider extends SAMLIdentityProvider {
 	}
 
 	public boolean validateCountry(AuthenticationRequest request, String country) {
-		String countriesList = request.getRealm().getAuthenticatorConfigByAlias("Countries").getConfig()
+		AuthenticatorConfigModel countriesConfig = request.getRealm().getAuthenticatorConfigByAlias("Countries");
+		if (countriesConfig == null || countriesConfig.getConfig() == null) {
+			// No country list configured: no country can be validated against it.
+			return false;
+		}
+		String countriesList = countriesConfig.getConfig()
 				.get(CitizenCountrySelectorAuthenticatorFactory.CITIZEN_COUNTRY_LIST);
 		List<String> countries;
 

@@ -152,6 +152,10 @@ public class EidasPersonIdentifierAndCountryExtractor extends AbstractIdentityPr
     public void updateBrokeredUser(KeycloakSession session, RealmModel realm, UserModel user, IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context) {
         
         List<String> attributeValuesInContext = findAttributeValuesInContext("PersonIdentifier", context);
+        if (attributeValuesInContext.isEmpty()) {
+            // e.g. a legal-person or minimal-attribute response: nothing to extract.
+            return;
+        }
         String[] data = attributeValuesInContext.get(0).split("/");
         if(data.length == 3){
             String country_dest_field = mapperModel.getConfig().get("country_user_attribute_dest");

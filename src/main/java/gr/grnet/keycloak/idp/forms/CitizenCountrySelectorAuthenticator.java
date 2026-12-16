@@ -59,6 +59,15 @@ public class CitizenCountrySelectorAuthenticator implements Authenticator {
 	public void authenticate(AuthenticationFlowContext context) {
 		// get countries list from configuration
 		AuthenticatorConfigModel config = context.getAuthenticatorConfig();
+		if (config == null || config.getConfig() == null) {
+			LOG.error("The Citizen Country Selection execution has no configuration. "
+					+ "Use Actions->Config on the execution to create a country list.");
+			context.failureChallenge(AuthenticationFlowError.INTERNAL_ERROR,
+					context.form().setError("citizenCountryNotSelected",
+							"Citizen Country Selection is not configured")
+							.createErrorPage(Response.Status.INTERNAL_SERVER_ERROR));
+			return;
+		}
 		String countriesList = config.getConfig()
 				.get(CitizenCountrySelectorAuthenticatorFactory.CITIZEN_COUNTRY_LIST);
 		List<String> countries;

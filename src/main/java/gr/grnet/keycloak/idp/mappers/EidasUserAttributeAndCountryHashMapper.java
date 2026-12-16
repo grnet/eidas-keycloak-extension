@@ -74,9 +74,8 @@ public class EidasUserAttributeAndCountryHashMapper extends AbstractIdentityProv
         property = new ProviderConfigProperty();
         property.setName(SALT);
         property.setLabel("Salt");
-        property.setHelpText("Salt to use.");
+        property.setHelpText("Secret salt (HMAC key) to use. Set a long random value: the built-in default is public.");
         property.setType(ProviderConfigProperty.STRING_TYPE);
-        property.setDefaultValue(SALT_DEFAULT_VALUE);
         configProperties.add(property);
 
         property = new ProviderConfigProperty();
@@ -164,13 +163,22 @@ public class EidasUserAttributeAndCountryHashMapper extends AbstractIdentityProv
             BrokeredIdentityContext context) {
         // read configuration
         String salt = mapperModel.getConfig().getOrDefault(SALT, SALT_DEFAULT_VALUE);
+        if (salt == null || salt.isBlank()) {
+            salt = SALT_DEFAULT_VALUE;
+        }
+        if (SALT_DEFAULT_VALUE.equals(salt)) {
+            // The default is public, so identifiers hashed with it can be reversed offline by enumerating
+            // the identifier space. It is still honoured so that usernames of existing users do not change.
+            logger.warn("The eIDAS hash mapper is using the default, publicly known salt. Configure a secret salt on the mapper.");
+        }
 
         String prefix = mapperModel.getConfig().getOrDefault(PREFIX, PREFIX_DEFAULT_VALUE);
         String lengthAsString = mapperModel.getConfig().getOrDefault(LENGTH, String.valueOf(LENGTH_DEFAULT_VALUE));
         int length = LENGTH_DEFAULT_VALUE;
         try {
             length = Integer.parseInt(lengthAsString);
-            if (length > LENGTH_MAX_VALUE) {
+            if (length < 1 || length > LENGTH_MAX_VALUE) {
+                // 0 or negative would give every user the same bare prefix.
                 length = LENGTH_DEFAULT_VALUE;
             }
         } catch (NumberFormatException e) {

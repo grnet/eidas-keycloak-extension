@@ -13,8 +13,9 @@
 	"firstBrokerLoginFlowAlias": "CHANGE ME",
 	"config": {
 		"hideOnLoginPage": "true",
-		"validateSignature": "false",
+		"validateSignature": "true",
 		"signingCertificate": "CHANGE ME",
+		"idpEntityId": "CHANGE ME",
 		"nameIDPolicyFormat": "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent",
 		"postBindingResponse": "true",
 		"entityId": "https://MYDOMAIN/realms/MYREALM/broker/demo-eidas/endpoint/descriptor",

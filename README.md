@@ -45,10 +45,21 @@ Download the latest release jar from the releases page. Then deploy it in keyclo
 | 0.14              | 26.1.0                            |
 | 0.15              | 26.8.1                            |
 | 0.16              | 26.8.2                            |
+| 0.17              | 26.8.2                            |
 
 Depending on the version of keycloak (between 18 and 23) the admin UI might not show the extra attributes and you might need to configure the
 extension by editing the configuration inside the DB.
 Another possibility is to import your realm from json and thus be able to configure the extension. See this [example](howto/example.config.json) for an example.
+
+## Upgrading to 0.17: check imported identity providers
+
+Versions up to and including 0.16 set `Validate Signature` from the metadata attribute `WantAuthnRequestsSigned`
+when an identity provider was created by importing IdP metadata. That attribute is unrelated to whether the IdP
+signs its responses, so a provider imported from metadata without it was saved with `Validate Signature` **OFF**
+and accepted unsigned SAML responses. Version 0.17 always turns it on at import time, but it **does not change
+providers that already exist**. After upgrading, open every "eIDAS SAML v2.0" identity provider that was created
+by metadata import, confirm `Validate Signature` is `ON` and that the signing certificate is set. Providers
+created by hand following [howto/README.md](howto/README.md) are not affected.
 
 # Providers
 
